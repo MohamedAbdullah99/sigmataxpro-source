@@ -10,9 +10,16 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.10",
     "next": "16.2.10",
+    "p-limit": "^7.3.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "typescript": "^5",
     "zustand": "^5.0.0"
   },
   "browserslist": [
@@ -20,14 +27,5 @@
     "edge 111",
     "firefox 111",
     "safari 16.4"
-  ],
-  "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.10",
-    "p-limit": "^7.3.0",
-    "typescript": "^5"
-  }
+  ]
 }
