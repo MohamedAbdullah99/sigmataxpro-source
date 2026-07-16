@@ -4,5 +4,5 @@ if ($?) {
     if (-not $?) { exit $LASTEXITCODE }
 }
 if ($?) {
-    npx next build
+    npx next build --webpack
 }
