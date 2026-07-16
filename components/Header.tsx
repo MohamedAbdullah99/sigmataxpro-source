@@ -1,5 +1,7 @@
 "use client";
 
+"use client";
+
 import { useCallback, useRef, useState } from "react";
 import type { HomeContent, MenuItem } from "@/lib/content";
 import { trackEvent, trackNav } from "@/components/Tracking";
