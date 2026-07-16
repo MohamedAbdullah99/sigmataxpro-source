@@ -420,10 +420,10 @@ export async function getHomeContent(): Promise<HomeContent> {
           query: HOME_QUERY,
           variables: { id: homePageId, idType: "DATABASE_ID" },
         }),
-        next: { revalidate: REVALIDATE_SECONDS },
+        next: { revalidate: REVALIDATE_SECONDS, tags: ["home"] },
       }),
       fetch(`${WP_URL}/wp-json/wp/v2/pages/${homePageId}?_fields=aioseo_head_json`, {
-        next: { revalidate: REVALIDATE_SECONDS },
+        next: { revalidate: REVALIDATE_SECONDS, tags: ["home"] },
       }),
     ]);
 
@@ -518,7 +518,7 @@ export async function getPosts(perPage = 9, page = 1): Promise<PostsResult> {
   const url = WP_URL ? `${WP_URL}/wp-json/wp/v2/posts?per_page=${perPage}&page=${page}&_embed=wp:featuredmedia&_fields=id,slug,title,excerpt,date,link,_links,_embedded` : null;
   if (!url) return { posts: [], totalPages: 0 };
   try {
-    const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
+    const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS, tags: ["posts"] } });
     if (!res.ok) return { posts: [], totalPages: 0 };
     const totalPages = Number(res.headers.get("X-WP-TotalPages") || "1");
     const raw = (await res.json()) as Array<{
@@ -541,7 +541,7 @@ export async function getPost(slug: string): Promise<WpPostFull | null> {
   const url = WP_URL ? `${WP_URL}/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}&_embed=wp:featuredmedia&_fields=id,slug,title,excerpt,content,date,link,_links,_embedded` : null;
   if (!url) return null;
   try {
-    const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
+    const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS, tags: [`post:${slug}`] } });
     if (!res.ok) return null;
     const raw = (await res.json()) as Array<{
       id: number; slug: string; date: string; link: string;
@@ -721,7 +721,7 @@ export async function getAllPageUris(): Promise<string[]> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: ALL_PAGES_QUERY }),
-      next: { revalidate: REVALIDATE_SECONDS },
+      next: { revalidate: REVALIDATE_SECONDS, tags: ["pages"] },
     });
     if (!res.ok) return [];
     const json = await res.json();
@@ -764,7 +764,7 @@ async function getSeoBatch(): Promise<Map<number, Record<string, string>>> {
     while (page <= totalPages) {
       const res = await fetch(
         `${WP_URL}/wp-json/wp/v2/pages?_fields=id,slug,link,title,aioseo_head_json&per_page=100&page=${page}`,
-        { next: { revalidate: REVALIDATE_SECONDS } },
+        { next: { revalidate: REVALIDATE_SECONDS, tags: ["pages"] } },
       );
       if (!res.ok) break;
 
@@ -805,7 +805,7 @@ export async function getPageContent(uri: string): Promise<PageContent | null> {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: PAGE_QUERY, variables: { uri } }),
-        next: { revalidate: REVALIDATE_SECONDS },
+        next: { revalidate: REVALIDATE_SECONDS, tags: [`page:${uri}`] },
       }),
       getSeoBatch(),
     ]);
@@ -894,7 +894,7 @@ export async function getMenu(): Promise<MenuItem[]> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: MENU_QUERY }),
-      next: { revalidate: REVALIDATE_SECONDS },
+      next: { revalidate: REVALIDATE_SECONDS, tags: ["menu"] },
     });
     if (!res.ok) return [];
     const json: MenuQueryResult = await res.json();
@@ -924,7 +924,7 @@ export async function getBreadcrumbsFromUri(uri: string): Promise<BreadcrumbItem
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: ALL_PAGES_TITLES_QUERY }),
-      next: { revalidate: REVALIDATE_SECONDS },
+      next: { revalidate: REVALIDATE_SECONDS, tags: ["pages"] },
     });
     if (!res.ok) return [];
     const json = await res.json();
