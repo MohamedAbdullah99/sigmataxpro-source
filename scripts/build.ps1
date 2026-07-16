@@ -6,6 +6,3 @@ if ($?) {
 if ($?) {
     npx next build
 }
-if ($?) {
-    & powershell -ExecutionPolicy Bypass -File "$PSScriptRoot\post-build.ps1"
-}
