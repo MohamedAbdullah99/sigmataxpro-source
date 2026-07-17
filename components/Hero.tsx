@@ -181,6 +181,7 @@ export default function Hero({ content }: { content: HomeContent }) {
                 alt="Sigma support desk"
                 loading="eager"
                 fetchPriority="high"
+                sizes="(max-width: 900px) 100vw, 50vw"
                 style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "30% center" }}
               />
             </div>
