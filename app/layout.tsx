@@ -38,7 +38,7 @@ export default function RootLayout({
         <meta httpEquiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://googleads.g.doubleclick.net https://js.authorize.net https://jstest.authorize.net https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.googleadservices.com https://www.recaptcha.net; connect-src 'self' https://ad.doubleclick.net https://adservice.google.com https://analytics.google.com https://connect.facebook.net https://dashstp.sigmataxpro.com https://stats.g.doubleclick.net https://www.facebook.com https://www.google-analytics.com https://www.google.com https://www.googletagmanager.com https://www.googleadservices.com https://www.recaptcha.net; img-src 'self' https://adservice.google.com https://dashstp.sigmataxpro.com https://stats.g.doubleclick.net https://www.facebook.com https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net data:; style-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; frame-src https://accept.authorize.net https://js.authorize.net https://jstest.authorize.net https://www.google.com https://www.recaptcha.net;" />
 
         {/* Preload LCP images */}
-        <link rel="preload" as="image" href="/img/hero-support-desk.webp" type="image/webp" fetchpriority="high" />
+        <link rel="preload" as="image" href="/img/hero-support-desk.webp" type="image/webp" fetchPriority="high" />
         <link rel="preload" as="image" href="/img/logo.webp" type="image/webp" />
 
         {/* Preconnect to third-party origins */}

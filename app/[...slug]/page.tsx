@@ -7,12 +7,14 @@ import type { HomeContent, PageContent, MenuItem, BreadcrumbItem } from "@/lib/c
 import Breadcrumb from "@/components/Breadcrumb";
 import { getProduct, type WcProduct } from "@/lib/woocommerce";
 import { ProductJsonLd, ServiceJsonLd, ItemListJsonLd } from "@/components/JsonLd";
-import AddToCartButton from "@/components/AddToCartButton";
+import dynamic from "next/dynamic";
 import { ViewItemTracker } from "@/components/Tracking";
-import DemoLeadForm from "@/components/DemoLeadForm";
-import ContactForm from "@/components/ContactForm";
 import Image from "@/components/Image";
 import { getCachedMediaSizes } from "@/lib/mediaSizes";
+
+const AddToCartButton = dynamic(() => import("@/components/AddToCartButton"), { ssr: true });
+const DemoLeadForm = dynamic(() => import("@/components/DemoLeadForm"), { ssr: true });
+const ContactForm = dynamic(() => import("@/components/ContactForm"), { ssr: true });
 
 type S = Record<string, unknown>;
 
