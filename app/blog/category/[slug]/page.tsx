@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { getMenu, getHomeContent } from "@/lib/wordpress";
+import { getMenu, getHomeContent, wpImageToLocal } from "@/lib/wordpress";
 import type { WpPost } from "@/lib/wordpress";
 import Image from "@/components/Image";
 
@@ -32,7 +32,7 @@ async function getCategoryPosts(slug: string): Promise<{ category: string; posts
       excerpt: (p.excerpt?.rendered ?? "").replace(/<[^>]*>/g, ""),
       date: p.date,
       link: p.link,
-      image: p._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? null,
+      image: p._embedded?.["wp:featuredmedia"]?.[0]?.source_url ? wpImageToLocal(p._embedded["wp:featuredmedia"][0].source_url) : null,
     }));
     return { category: cats[0].name, posts };
   } catch {

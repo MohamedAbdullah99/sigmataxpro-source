@@ -1,4 +1,4 @@
-import { existsSync } from "fs";
+import { existsSync, readdirSync } from "fs";
 import { join } from "path";
 import { defaultContent, type HomeContent, type Product, type Feature, type Stat, type Partner, type Review, type Faq, type PageContent, type MenuItem, type BreadcrumbItem, socials } from "./content";
 
@@ -8,21 +8,61 @@ const REVALIDATE_SECONDS = 300;
 
 const SITE_URL = "https://sigmataxpro.com";
 
+// Lazy-loaded set of all local WebP stems (built once, reused per build)
+let localImageStems: Set<string> | null = null;
+function getLocalStems(): Set<string> {
+  if (localImageStems) return localImageStems;
+  localImageStems = new Set();
+  const imgDir = join(process.cwd(), "public", "img");
+  try {
+    for (const entry of readdirSync(imgDir, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith(".webp")) {
+        localImageStems.add(entry.name.replace(/\.webp$/, "").toLowerCase());
+      }
+    }
+  } catch { /* dir may not exist */ }
+  return localImageStems;
+}
+
 /** Replace any reference to the staging WordPress domain with the production domain in URLs. */
 function rewriteUrl(url: string): string {
   return url.replace(/https?:\/\/dashstp\.sigmataxpro\.com/g, SITE_URL);
 }
 
+/** Normalize a WordPress image filename to the stem expected in /public/img/. */
+function imageStem(url: string): string | null {
+  const match = url.match(/\/([^/]+?)\.(?:png|jpg|jpeg|gif|webp)$/i);
+  if (!match) return null;
+  return match[1]
+    .replace(/-(?:scaled|e\d+|\d+x\d+)$/i, "")
+    .toLowerCase();
+}
+
 /** Convert a WordPress image URL to a local WebP path if the file exists in /public/img/. */
-function wpImageToLocal(url: string): string {
+export function wpImageToLocal(url: string): string {
   if (!url || !url.includes("wp-content/uploads")) return url;
-  const match = url.match(/\/([^/]+?)\.(?:png|jpg|jpeg|gif)$/i);
-  if (!match) return url;
-  let stem = match[1].replace(/-(?:scaled|e\d+|\d+x\d+)$/, "");
-  const localPath = `/img/${stem}.webp`;
-  if (existsSync(join(process.cwd(), "public", localPath))) {
-    return localPath;
+  const stem = imageStem(url);
+  if (!stem) return url;
+  // Try both .webp and original extension
+  const imgDir = join(process.cwd(), "public", "img");
+  const exts = [".webp"];
+  const origMatch = url.match(/\.(png|jpg|jpeg|gif)$/i);
+  if (origMatch) exts.push("." + origMatch[1].toLowerCase());
+  for (const ext of exts) {
+    const localPath = `/img/${stem}${ext}`;
+    if (existsSync(join(imgDir, `${stem}${ext}`))) return localPath;
   }
+  // Check subdirectories (products/, hero/, etc.)
+  try {
+    for (const sub of readdirSync(imgDir, { withFileTypes: true })) {
+      if (sub.isDirectory()) {
+        for (const ext of exts) {
+          const candidate = join(imgDir, sub.name, `${stem}${ext}`);
+          if (existsSync(candidate)) return `/img/${sub.name}/${stem}${ext}`;
+        }
+      }
+    }
+  } catch { /* ignore */ }
   return url;
 }
 
@@ -38,6 +78,24 @@ function deepMerge<T>(base: T, patch: unknown): T {
     return out as T;
   }
   return patch as T;
+}
+
+/** Replace remote WordPress image URLs inside HTML (bodyHtml) with local WebP paths.
+ *  Handles both `src` and `srcset` attributes. Strips srcset entirely since we
+ *  serve a single local WebP (faster, no remote dependencies). */
+function convertHtmlImages(html: string): string {
+  if (!html || !html.includes("wp-content/uploads")) return html;
+  // 1. Convert src attribute
+  html = html.replace(
+    /(<img[^>]*\s+src\s*=\s*")([^"]*wp-content\/uploads[^"]*)("[^>]*>)/gi,
+    (_m, before, url, after) => {
+      const local = wpImageToLocal(url);
+      return `${before}${local}${after}`;
+    }
+  );
+  // 2. Strip srcset attribute (it contains only remote URLs)
+  html = html.replace(/\s+srcset\s*=\s*"[^"]*"/gi, "");
+  return html;
 }
 
 /** Walk a content object and convert all WordPress image URLs to local WebP paths. */
@@ -531,7 +589,7 @@ export async function getPosts(perPage = 9, page = 1): Promise<PostsResult> {
       title: stripTags(p.title?.rendered ?? ""),
       excerpt: stripTags(p.excerpt?.rendered ?? ""),
       date: p.date, link: p.link,
-      image: p._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? null,
+      image: (p._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? null) ? wpImageToLocal(p._embedded!["wp:featuredmedia"]![0]!.source_url!) : null,
     }));
     return { posts, totalPages };
   } catch { return { posts: [], totalPages: 0 }; }
@@ -550,7 +608,7 @@ export async function getPost(slug: string): Promise<WpPostFull | null> {
     }>;
     if (!raw.length) return null;
     const p = raw[0];
-    return {
+    const result: WpPostFull = {
       id: p.id, slug: p.slug,
       title: stripTags(p.title?.rendered ?? ""),
       excerpt: stripTags(p.excerpt?.rendered ?? ""),
@@ -558,6 +616,11 @@ export async function getPost(slug: string): Promise<WpPostFull | null> {
       date: p.date, link: p.link,
       image: p._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? null,
     };
+    // Localize featured image
+    if (result.image) result.image = wpImageToLocal(result.image);
+    // Localize content images
+    if (result.content) result.content = convertHtmlImages(result.content);
+    return result;
   } catch { return null; }
 }
 
@@ -838,6 +901,12 @@ export async function getPageContent(uri: string): Promise<PageContent | null> {
         twitterCard: seoRaw?.["twitter:card"] ?? "summary_large_image",
       },
     };
+
+    // Convert all WP image URLs in sections and bodyHtml to local WebP paths
+    convertContentImages(result);
+    if (result.bodyHtml) {
+      result.bodyHtml = convertHtmlImages(result.bodyHtml);
+    }
 
     // If AIOSEO description is truncated (no sentence-ending punctuation), clear it
     const desc = result.seo.description;

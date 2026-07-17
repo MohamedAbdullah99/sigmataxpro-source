@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "prefetch-media": "node scripts/prefetch-media.js",
-    "build": "node scripts/convert-webp.js && node scripts/prefetch-media.js && next build --webpack",
-    "start": "node app.js",
+    "build": "powershell -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "build:quick": "node scripts/convert-webp.js && node scripts/prefetch-media.js && next build",
     "lint": "eslint"
   },
   "dependencies": {
