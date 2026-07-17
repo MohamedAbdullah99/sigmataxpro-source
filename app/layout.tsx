@@ -42,7 +42,6 @@ export default function RootLayout({
         <link rel="preload" as="image" href="/img/logo.webp" type="image/webp" />
 
         {/* Preconnect to third-party origins */}
-        <link rel="preconnect" href="https://fonts.gstatic.com" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://connect.facebook.net" />
 
