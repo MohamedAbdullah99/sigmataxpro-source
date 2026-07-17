@@ -27,3 +27,21 @@ if (Test-Path $nextDir) {
         }
     }
 }
+
+# Inline CSS to eliminate render-blocking
+$cssFile = Get-ChildItem -Path (Join-Path $assetsDir "static\chunks") -Filter "*.css" | Select-Object -First 1
+if ($cssFile) {
+    $cssContent = Get-Content $cssFile.FullName -Raw
+    $cssLinkPattern = '<link\s+rel="stylesheet"\s+href="/static-assets/static/chunks/[^"]+\.css"\s+data-precedence="next"\s*/>'
+    Get-ChildItem $dir -Recurse -File -Include "*.html" | ForEach-Object {
+        $content = Get-Content $_.FullName -Raw
+        if ($content -match $cssLinkPattern) {
+            $modified = $content -replace $cssLinkPattern, "<style>$cssContent</style>"
+            Set-Content $_.FullName -Value $modified -NoNewline
+            Write-Output "Inlined CSS: $($_.Name)"
+        }
+    }
+    # Remove external CSS file (no longer needed)
+    Remove-Item $cssFile.FullName -Force
+    Write-Output "Removed external CSS: $($cssFile.Name)"
+}
