@@ -1,8 +1,5 @@
-"use client";
-
 import { PhoneIcon, BriefcaseIcon, CalendarIcon, CheckIcon, DollarIcon } from "./icons";
 import type { HomeContent } from "@/lib/content";
-import { trackEvent } from "@/components/Tracking";
 import Image from "@/components/Image";
 
 const glassChip: React.CSSProperties = {
@@ -85,14 +82,12 @@ export default function Hero({ content }: { content: HomeContent }) {
               <a
                 className="btn-teal"
                 href={hero.ctaHref}
-                onClick={() => trackEvent("cta_click", { click_text: hero.cta, click_url: hero.ctaHref })}
                 style={{ fontSize: 16, padding: "17px 32px", boxShadow: "0 16px 34px rgba(0,101,104,.32)" }}
               >
                 {hero.cta}
               </a>
               <a
                 href={hero.phoneHref}
-                onClick={() => trackEvent("cta_click", { click_text: hero.phoneDisplay, click_url: hero.phoneHref })}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",

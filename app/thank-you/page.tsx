@@ -1,11 +1,9 @@
-"use client";
-
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-
-function ThankYouContent() {
-  const params = useSearchParams();
-  const orderId = params.get("order_id");
+export default function ThankYouPage({
+  searchParams,
+}: {
+  searchParams: { order_id?: string };
+}) {
+  const orderId = searchParams.order_id;
 
   return (
     <div className="v4-bg" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -23,17 +21,5 @@ function ThankYouContent() {
         </a>
       </div>
     </div>
-  );
-}
-
-export default function ThankYouPage() {
-  return (
-    <Suspense fallback={
-      <div className="v4-bg" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "#515a63" }}>Loading…</p>
-      </div>
-    }>
-      <ThankYouContent />
-    </Suspense>
   );
 }

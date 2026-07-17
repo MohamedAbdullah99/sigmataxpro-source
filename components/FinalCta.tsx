@@ -1,7 +1,4 @@
-"use client";
-
 import type { HomeContent } from "@/lib/content";
-import { trackEvent } from "@/components/Tracking";
 
 export default function FinalCta({ content }: { content: HomeContent }) {
   const { finalCta } = content;
@@ -54,7 +51,6 @@ export default function FinalCta({ content }: { content: HomeContent }) {
             <a
               className="btn-teal"
               href={finalCta.ctaUrl}
-              onClick={() => trackEvent("cta_click", { click_text: finalCta.cta, click_url: finalCta.ctaUrl })}
               style={{ marginTop: 30, fontSize: 16, padding: "17px 34px", boxShadow: "0 16px 34px rgba(0,101,104,.32)" }}
             >
               {finalCta.cta}

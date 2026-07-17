@@ -1,9 +1,6 @@
-"use client";
-
 import Link from "next/link";
 import { socialIcons } from "./icons";
 import { socials, type FooterLink, type HomeContent } from "@/lib/content";
-import { trackNav } from "@/components/Tracking";
 import Image from "@/components/Image";
 
 const F = { fontFamily: "Lato,sans-serif" };
@@ -39,7 +36,7 @@ export default function Footer({ content }: { content: HomeContent }) {
           <h5 style={{ ...F, color: "#1b2023", fontSize: 13, letterSpacing: ".06em", textTransform: "uppercase", margin: "0 0 14px" }}>{footer.col1Heading}</h5>
           <div style={{ display: "flex", flexDirection: "column", gap: 9, ...F, fontSize: 14 }}>
             {footer.col1Links.map((link) => (
-              <a key={link.label} className="footer-link" href={footerHref(link)} onClick={() => trackNav("Footer", link.label)}>{link.label}</a>
+              <a key={link.label} className="footer-link" href={footerHref(link)}>{link.label}</a>
             ))}
           </div>
         </div>
@@ -47,7 +44,7 @@ export default function Footer({ content }: { content: HomeContent }) {
           <h5 style={{ ...F, color: "#1b2023", fontSize: 13, letterSpacing: ".06em", textTransform: "uppercase", margin: "0 0 14px" }}>{footer.col2Heading}</h5>
           <div style={{ display: "flex", flexDirection: "column", gap: 9, ...F, fontSize: 14 }}>
             {footer.col2Links.map((link) => (
-              <a key={link.label} className="footer-link" href={footerHref(link)} onClick={() => trackNav("Footer", link.label)}>{link.label}</a>
+              <a key={link.label} className="footer-link" href={footerHref(link)}>{link.label}</a>
             ))}
           </div>
         </div>
@@ -56,8 +53,8 @@ export default function Footer({ content }: { content: HomeContent }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 9, ...F, fontSize: 14 }}>
             {footer.col3Links.map((link) => (
               link.label === "Blog"
-                ? <Link key={link.label} className="footer-link" href={footerHref(link)} onClick={() => trackNav("Footer", link.label)}>{link.label}</Link>
-                : <a key={link.label} className="footer-link" href={footerHref(link)} onClick={() => trackNav("Footer", link.label)}>{link.label}</a>
+                ? <Link key={link.label} className="footer-link" href={footerHref(link)}>{link.label}</Link>
+                : <a key={link.label} className="footer-link" href={footerHref(link)}>{link.label}</a>
             ))}
           </div>
         </div>
@@ -66,7 +63,7 @@ export default function Footer({ content }: { content: HomeContent }) {
         <span>&copy; {new Date().getFullYear()} Sigma Tax Pro LLC. All rights reserved.</span>
         <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
           {footer.legalLinks.map((link) => (
-            <a key={link.label} className="footer-link" href={link.url} onClick={() => trackNav("Footer", link.label)}>{link.label}</a>
+            <a key={link.label} className="footer-link" href={link.url}>{link.label}</a>
           ))}
         </span>
       </div>

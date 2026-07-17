@@ -38,13 +38,18 @@ async function fetchJson(url, retries = MAX_RETRIES) {
   }
 }
 
+const IMAGE_EXTS = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico|tiff?)$/i;
+function isImageUrl(url) {
+  return IMAGE_EXTS.test(url.split("?")[0].split("#")[0]);
+}
+
 function extractHtmlImages(html) {
   const urls = new Set();
   if (!html) return urls;
   const re = /<img[^>]+src="([^"]+)"[^>]*>/gi;
   let m;
   while ((m = re.exec(html)) !== null) {
-    if (m[1].includes('wp-content/uploads')) urls.add(m[1]);
+    if (m[1].includes('wp-content/uploads') && isImageUrl(m[1])) urls.add(m[1]);
   }
   return urls;
 }
@@ -53,7 +58,7 @@ function extractObjectUrls(obj, urls) {
   if (!obj || typeof obj !== 'object') return;
   if (Array.isArray(obj)) { obj.forEach(v => extractObjectUrls(v, urls)); return; }
   for (const v of Object.values(obj)) {
-    if (typeof v === 'string' && v.includes('wp-content/uploads')) urls.add(v);
+    if (typeof v === 'string' && v.includes('wp-content/uploads') && isImageUrl(v)) urls.add(v);
     else if (typeof v === 'object' && v !== null) extractObjectUrls(v, urls);
   }
 }
@@ -107,7 +112,7 @@ async function collectAllImages() {
       );
       if (!Array.isArray(products) || products.length === 0) break;
       for (const p of products) {
-        if (p.images) { for (const img of p.images) { if (img.src) allUrls.add(img.src); } }
+        if (p.images) { for (const img of p.images) { if (img.src && isImageUrl(img.src)) allUrls.add(img.src); } }
         if (p.description) { for (const u of extractHtmlImages(p.description)) allUrls.add(u); }
         if (p.short_description) { for (const u of extractHtmlImages(p.short_description)) allUrls.add(u); }
       }
@@ -124,10 +129,10 @@ async function collectAllImages() {
       );
       if (!Array.isArray(media) || media.length === 0) break;
       for (const m of media) {
-        if (m.source_url) allUrls.add(m.source_url);
+        if (m.source_url && isImageUrl(m.source_url)) allUrls.add(m.source_url);
         if (m.media_details?.sizes) {
           for (const size of Object.values(m.media_details.sizes)) {
-            if (size.source_url) allUrls.add(size.source_url);
+            if (size.source_url && isImageUrl(size.source_url)) allUrls.add(size.source_url);
           }
         }
       }

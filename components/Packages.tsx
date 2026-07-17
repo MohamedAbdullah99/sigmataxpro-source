@@ -1,8 +1,5 @@
-"use client";
-
 import { CheckIcon } from "./icons";
 import type { HomeContent } from "@/lib/content";
-import { trackEvent } from "@/components/Tracking";
 import Image from "@/components/Image";
 
 export default function Packages({ content }: { content: HomeContent }) {
@@ -93,7 +90,6 @@ export default function Packages({ content }: { content: HomeContent }) {
               <a
                 className="btn-teal"
                 href={content.packages.ctaUrl}
-                onClick={() => trackEvent("cta_click", { click_text: "Get Started", click_url: content.packages.ctaUrl })}
                 style={{
                   display: "block",
                   textAlign: "center",
